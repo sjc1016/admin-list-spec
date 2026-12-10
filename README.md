@@ -30,6 +30,11 @@
 | [table-align](./table-align/SKILL.md) | 明细列对齐：默认左、金额右、仅操作列居中 |
 | [batch-stay-page](./batch-stay-page/SKILL.md) | 批量完留在当前页 |
 | [batch-import-template](./batch-import-template/SKILL.md) | 导入 Excel（含填写说明 sheet）；导出字段表（列名/取值说明/样例） |
+| [design-tokens](./design-tokens/SKILL.md) | 三层 Design Tokens 视觉体系：primitive 原子层 / semantic 语义层 / CSS 规则层；禁止规则层硬编码、禁止越级引用；字号/颜色/间距/圆角/阴影统一 token 化 |
+
+**分工：业务子 skill（list-page / list-pagination / modal-dialog-design …）管"怎么做业务上的事"，design-tokens 管"视觉怎么落代码"。** 它们不重叠但强制并存——比如 table-align 说"金额列右对齐"（业务规则），但右对齐的颜色/字号/边框怎么写、能不能硬编码，由 design-tokens 管。
+
+design-tokens 是**自包含可复制的**：子 skill 第十节有完整 L1/L2 token 骨架（`:root {}` 代码块），新项目直接复制进 `<style>` 开头、改品牌色 hex 即可，不依赖任何外部文件。
 
 `list-page` 管整页，`list-pagination` 只管底部分页条。详情里的「基本信息 / 商品明细」**页签切换**不是分页；但页签（或详情区块）里的**可翻页明细表**仍要各自一套分页条。下拉能搜：现在多、以后会变多、或要按名字找，满足一条就要能搜。
 
