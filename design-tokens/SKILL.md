@@ -1,15 +1,16 @@
 ---
 name: design-tokens
 description: >-
-  管理端/后台原型或生产前端的 Design Tokens 三层分级体系：primitive 原子层 / semantic 语义层 / CSS 规则层。
+  企业管理系统前端的 Design Tokens 三层分级体系：primitive 原子层 / semantic 语义层 / CSS 规则层。
   禁止规则层硬编码颜色、尺寸、圆角、阴影、间距、字号；禁止越级引用 primitive token。
-  设计/改管理端列表、详情、表单、原型 HTML 时，或用户提到「字号不统一」「颜色不一致」「视觉乱」「规范」时必读。
-  本 skill 管所有视觉 token，与 table-align（列对齐）、list-pagination（分页）等业务层子 skill 互补不重叠。
+  含跨页统一的 9 级字号、控件高度（按钮 28/32、输入 32）、表格/标签/分页/卡片实值，以及 `:root` 骨架与自检命令。
+  设计/改管理系统列表、详情、表单、原型 HTML 时，或用户提到「字号不统一」「颜色不一致」「视觉乱」「规范」时必读。
+  本 skill 管所有视觉 token，与 table-align（列对齐）、component-rules（组件尺寸）、list-pagination（分页）等业务层子 skill 互补不重叠。
 ---
 
 # Design Tokens 三层分级契约（视觉单一真源）
 
-所有管理端/后台原型、生产前端 HTML/CSS 页面**必须遵守**。禁止规则层出现任何硬编码的 `#hex`、`px`（token 值本身除外）、`rgba()`（shadow primitive 除外）。
+所有企业管理系统前端（后台 / 管理端）原型、生产 HTML/CSS 页面**必须遵守**。禁止规则层出现任何硬编码的 `#hex`、`px`（token 值本身除外）、`rgba()`（shadow primitive 除外）。
 
 > **强制、无例外**：本 skill 没有触发条件，只要交付物含 HTML/CSS（包括列表页、详情页、弹窗、原型、演示页、临时页）就必须执行。业务子 skill（list-page / table-align / list-pagination …）管「做什么」，本 skill 管「视觉怎么落」，两者必须同时跑。未通过第八节自检（五个数全为 0 + `node --check` exit 0）不得交付，也不得以「只是原型 / 先看效果」为由跳过。
 
@@ -99,9 +100,10 @@ description: >-
 - ❌ `--btn-blue-bg` / `--btn-height-32px` — 组件级 token 应该直接引用语义（btn 高是 `--h-btn-md`，颜色是 `--accent`），**除非是组件独有的尺寸常量**
 - ❌ 在 L2 写裸 hex —— 裸值只能在 L1 primitive
 
-## 三、字号梯度（L1 → L2 直接引用）
+## 三、字号梯度（L1 → L2 直接引用，9 级唯一）
 
 ```
+--fz-display 30px  结果页超大数值（评定结果、配方主值等 > hero 的场景）
 --fz-hero   18px   KPI 大数字（.kpi .v）、计算器结果主值（.res .ri b）
 --fz-page   16px   顶栏页面标题、原型桌面 panel 内 h3、spec h3
 --fz-panel  15px   原型桌面/侧栏面板标题（.desk-hd h2, .side h2）
@@ -113,6 +115,25 @@ description: >-
 ```
 
 **字号唯一性：** 每层只允许一个 fz token，**不能两个 fz token 同尺寸**。如果 `.btn-sm` 和 `.tag` 都要 12px，按钮用 `--fz-wh`、tag 用 `--fz-label`（11px）——**用尺寸不同来区分层级**，不要重复尺寸。
+
+## 三之二、控件高度与组件实值（跨页必须一致）
+
+| token | 值 | 用在哪 |
+|-------|----|--------|
+| `--h-btn-sm` | 28px | 仅表格行内按钮、分页条按钮、卡片头小按钮 |
+| `--h-btn-md` | 32px | 页头主按钮（新建/评定）、筛选区「查询 / 重置」、弹窗底部按钮 |
+| `--h-input` | 32px | 筛选输入框、表单输入框、筛选下拉 |
+| `--h-input-sm` | 26px | 矩阵单元格内输入 |
+| `--h-input-lg` | 34px | 主表单强调输入（如配方名称） |
+
+组件固定值（写进规则层时直接引用 token，不写裸值）：
+
+- 表格：`th, td { padding: var(--sp-4) var(--sp-5); }`（8px 10px），行高 36px
+- tag：`font-size: var(--fz-label); line-height: var(--lh-dense); padding: var(--sp-1) var(--sp-3);`（2px 6px），无边框高 19px、有边框 21px
+- 分页条：整条高 49px，左右 padding `var(--sp-5) var(--sp-6)`
+- 卡片头 `.card-hd`：padding `var(--sp-5) var(--sp-6)`（10px 12px），标题 `var(--fz-wh)` / 600 / `var(--text-secondary)`
+- 纵向块间距：统一 `var(--sp-6)`（12px），不许 10/11/13 混用
+- 页码跳转框：宽 `var(--w-jump)`（52px）；每页条数下拉与翻页同一行
 
 ## 四、间距（L1 4px 基线）
 
@@ -143,6 +164,8 @@ description: >-
 | 8 | **JS Canvas / inline-style 必须用 `TOKENS` 对象读值** | Canvas 无 DOM，无法用 `var()`，统一 `getComputedStyle` 读 |
 | 9 | **`--font-mono` 不自引用** | 之前踩过的坑：`--font-mono: var(--font-mono)` 是死循环 |
 | 10 | **所有 CSS token 声明集中在 `:root {}` 一个块** | 找 token 只翻一处，不要散在 `.box-sizing` 前、`@media` 内 |
+| 11 | **`:root` 选择器必须写对**：只能写 `:root {`，**禁止 `:root :root {`** | `:root :root` 永远不匹配，整块 token 失效，页面会退化成无样式纯文本 |
+| 12 | **控件高度只许用 `--h-btn-*` / `--h-input*` token** | 禁止在 `.btn`、`input` 上写 `height: 28px`，否则各页高低不一 |
 
 ## 六、Good / Bad 示例
 
@@ -267,25 +290,33 @@ Write-Output ("hex={0} rgba={1} primitive={2} fzdup={3} inline={4}" -f $h, $r, $
 :root {
   /* ============ L1 PRIMITIVE ============ */
 
-  /* 调色板：brand 蓝（改品牌只动这 9 个 hex） */
-  --blue-50:  #eff6ff;  --blue-100: #dbeafe;  --blue-200: #bfdbfe;
-  --blue-400: #93c5fd;  --blue-500: #3b82f6;  --blue-600: #1d4ed8;
-  --blue-700: #1e40af;  --blue-800: #0b4a8f;  --blue-900: #0b6bcb;
+  /* 调色板：brand 蓝（改品牌只动这一组） */
+  --blue-25:  #e8f1fc;  --blue-50:  #eff6ff;  --blue-100: #dbeafe;  --blue-200: #bfdbfe;
+  --blue-400: #93c5fd;  --blue-500: #3b82f6;  --blue-600: #1d4ed8;  --blue-700: #1e40af;
+  --blue-800: #0b4a8f;  --blue-900: #0b6bcb;
 
-  /* 调色板：neutral 灰（固定不动，除非换设计语言如 AntD → Tailwind） */
+  /* neutral 灰阶：唯一 10 级，禁止再插 gray-250 之类中间档 */
   --gray-50:  #f8fafc;  --gray-100: #f1f5f9;  --gray-200: #e2e8f0;
   --gray-300: #cbd5e1;  --gray-400: #94a3b8;  --gray-500: #64748b;
   --gray-600: #475569;  --gray-700: #334155;  --gray-800: #1e293b;
   --gray-900: #0f172a;
 
-  /* 调色板：status 状态色（成功/警告/危险/信息的背景深浅） */
-  --green-100: #ecfdf5;  --green-200: #dcfce7;  --green-700: #047857;
-  --amber-50:  #fffbeb;  --amber-100: #fef3c7;  --amber-200: #fde68a;
-  --amber-300: #fca5a5;  --amber-400: #fecaca;  --amber-600: #d97706;
-  --amber-700: #b45309;  --amber-800: #92400e;  --amber-900: #78350f;
-  --red-200:   #fee2e2;  --red-700:   #b91c1c;
+  /* status 状态色 */
+  --green-50:  #f0fdf4;  --green-100: #ecfdf5;  --green-200: #dcfce7;  --green-300: #86efac;  --green-700: #047857;
+  --amber-50:  #fffbeb;  --amber-100: #fef3c7;  --amber-200: #fde68a;  --amber-300: #fca5a5;  --amber-400: #fecaca;
+  --amber-600: #d97706;  --amber-700: #b45309;  --amber-800: #92400e;  --amber-900: #78350f;
+  --red-50:    #fef2f2;  --red-200:   #fee2e2;  --red-300:   #fecaca;  --red-500:   #ef4444;
+  --red-700:   #b91c1c;  --red-900:   #7f1d1d;
 
-  /* 调色板：constant 常量（不会被换色体系覆盖的值） */
+  /* 扩展色：等级 / 来源标签专用，集中在此，禁止散落 */
+  --lime-100: #ecfccb; --lime-700: #4d7c0f;
+  --yellow-100: #fef9c3; --yellow-700: #a16207;
+  --orange-100: #ffedd5; --orange-700: #c2410c;
+  --purple-100: #ede9fe; --purple-200: #ddd6fe; --purple-700: #6d28d9;
+  --indigo-100: #e0e7ff; --indigo-800: #3730a3;
+  --violet-600: #7c3aed;
+
+  /* constant 常量 */
   --white: #fff;
 
   /* 间距：4px 基线（固定不动） */
@@ -294,89 +325,124 @@ Write-Output ("hex={0} rgba={1} primitive={2} fzdup={3} inline={4}" -f $h, $r, $
   --sp-9: 18px;  --sp-10: 20px; --sp-12: 24px; --sp-20: 40px; --sp-30: 48px;
 
   /* 圆角：5 档（固定不动） */
-  --radius-sm: 4px;   /* code 内联、角标 */
-  --radius-md: 6px;   /* 按钮、输入框、tag pill（最小 pill） */
-  --radius-lg: 8px;   /* 卡片、面板 */
-  --radius-xl: 12px;  /* 原型桌面、侧栏、spec 详情 */
-  --radius-pill: 999px; /* pill 形 tag、chip */
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 12px; --radius-pill: 999px;
 
-  /* 阴影：3 档（固定不动） */
-  --shadow-sm:    0 2px 4px rgba(15,23,42,.04);
-  --shadow-card:  0 8px 24px rgba(0,0,0,.06);
-  --shadow-float: 0 8px 24px rgba(0,0,0,.18);
+  /* 阴影：4 档（固定不动） */
+  --shadow-sm:    0 2px 4px rgba(15, 23, 42, .04);
+  --shadow-card:  0 8px 24px rgba(0, 0, 0, .06);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, .18);
+  --shadow-modal: 0 24px 60px rgba(15, 23, 42, .28);
 
-  /* 控件尺寸（固定不动，换控件样式只改这里） */
-  --h-btn-sm:  28px;   /* 小型按钮 */
-  --h-btn-md:  32px;   /* 主力按钮（primary / ghost） */
-  --h-input:   30px;   /* 输入框 */
-  --h-side-header: 44px; /* 原型桌面 / list-page 顶部行 */
-  --h-canvas:  190px;  /* 图表区域 */
+  /* 描边宽度 */
+  --bw: 1px; --bw-2: 2px; --bw-3: 3px;
+
+  /* 控件高度（固定不动，换控件样式只改这里） */
+  --h-btn-sm: 28px; --h-btn-md: 32px; --h-input: 32px; --h-input-sm: 26px; --h-input-lg: 34px;
+  --h-side-header: 44px;
+  --h-desk-min: 560px; --h-pane-max: 780px; --h-canvas: 190px;
+  --h-menu: 220px; --h-pick-list: 220px; --h-dropdown: 180px; --h-result-min: 96px;
+  --h-swatch: 14px; --h-chart-swatch: 3px;
+
+  /* 容器宽度 */
+  --w-side: 156px; --w-demo: 240px; --w-dialog: 1080px; --w-dialog-sm: 440px;
+  --w-action: 176px; --w-jump: 52px; --w-swatch: 14px; --w-result: 260px; --w-ficon: 38px;
+  --w-filter-xs: 88px;  --w-filter-sm: 96px;  --w-filter-md: 100px;
+  --w-filter-lg: 130px; --w-filter-xl: 140px; --w-filter-mini: 62px;
+  --w-filter-emp: 140px; --w-filter-no: 178px;
+  --w-flabel: 62px; --w-lab: 66px; --w-tol: 56px;
+  --w-idx: 70px; --w-num: 110px;
+  --w-sup: 150px; --w-sup-input: 176px;
+  --w-mx-input-min: 56px; --w-de-cell-min: 210px; --w-matrix-th: 132px;
+
+  /* 定位偏移 */
+  --top-pick: 38px;
 
   /* 字族（固定不动，除非项目有特定品牌字体） */
   --font-sans: "Microsoft YaHei", "PingFang SC", sans-serif;
   --font-mono: Consolas, "JetBrains Mono", monospace; /* 不许自引用 var(--font-mono) */
 
-  /* z-index（固定不动） */
-  --z-toast: 2000;     /* toast > 所有层 */
+  /* 字号梯度：9 级唯一（display > hero > page > panel > sec > body > wh > label > chip） */
+  --fz-display: 30px;  /* 结果页超大数值（> hero 的场景） */
+  --fz-hero:    18px;  /* KPI 大数字、计算器结果主值 */
+  --fz-page:    16px;  /* 顶栏页面标题、panel 内 h3 */
+  --fz-panel:   15px;  /* 面板/侧栏标题 */
+  --fz-sec:     14px;  /* section h4、图表读法标题 */
+  --fz-body:    13px;  /* 需求说明正文、toast */
+  --fz-wh:      12px;  /* 主力：所有按钮 + 表格 + 分页 + 导航 */
+  --fz-label:   11px;  /* 标签、tag、crumb、提示、KPI 副标题 */
+  --fz-chip:    10px;  /* 最小角标 */
 
-  /* 字号梯度：8 级唯一（固定不动） */
-  --fz-hero:  18px;    /* KPI 大数字、计算器结果主值 */
-  --fz-page:  16px;    /* 顶栏页面标题、panel 内 h3 */
-  --fz-panel: 15px;    /* 面板/侧栏标题 */
-  --fz-sec:   14px;    /* section h4、图表读法标题 */
-  --fz-body:  13px;    /* 需求说明正文、toast */
-  --fz-wh:    12px;    /* 主力：所有按钮 + 表格 + 分页 + 导航 */
-  --fz-label: 11px;    /* 标签、tag、crumb、提示、KPI 副标题 */
-  --fz-chip:  10px;    /* 最小角标 */
+  /* 行高：4 档（固定不动） */
+  --lh-body: 1.6; --lh-dense: 1.4; --lh-relaxed: 1.75; --lh-tight: 1.25;
 
-  /* 行高：3 档（固定不动） */
-  --lh-body:  1.6;
-  --lh-dense: 1.4;
-  --lh-tight: 1.25;
+  /* 层级 */
+  --z-pick: 60; --z-menu: 1000; --z-modal: 1000; --z-toast: 2000;
 
   /* ============ L2 SEMANTIC ============ */
   /* 语义层引用 primitive；除非明确知道为什么，否则不要改 */
+
+  /* 遮罩 */
+  --overlay:      rgba(15, 23, 42, .45);
+  --overlay-badge: rgba(255, 255, 255, .7);
 
   /* 背景 */
   --bg-page:          #f5f6f8;          /* 页面背景（原型通用中性） */
   --bg-card:          var(--white);
   --bg-sub:           #fafbfc;          /* 侧栏 / nav 容器 */
+  --bg-subtle:        var(--gray-50);
   --bg-input:         var(--white);
   --bg-input-readonly: var(--gray-50);
   --bg-hover:         #f8fbff;          /* 表格行 hover */
-  --bg-marked:        var(--green-100);  /* 标记行 / 异常行高亮 */
-  --bg-highlight:     var(--blue-50);    /* active 态、选中态、强调 */
+  --bg-highlight:     var(--blue-50);   /* active 态、选中态、强调 */
+  --bg-marked:        var(--green-100); /* 标记行 / 异常行高亮 */
   --bg-toast:         var(--gray-900);
   --bg-notice:        var(--amber-50);
   --bg-notice-chip:   var(--amber-100);
   --bg-chip-blue:     var(--blue-50);
-  --bg-nav-parent:    #f1f7ff;           /* nav 分组项 */
+  --bg-nav-parent:    #f1f7ff;          /* nav 分组项 */
+  --bg-code:          #eef2f7;
+  --bg-code-spec:     var(--gray-100);
+  --bg-error:         var(--red-50);
+  --bg-overlay:       var(--overlay);
+  --bg-empty:         #fcfdff;
+  --bg-matrix-th:     #fcfdfe;
+  --bg-badge:         var(--overlay-badge);
+  --bg-danger-soft:   var(--red-50);
+  --bg-success-soft:  var(--green-50);
+  --bg-pane:          var(--gray-50);
 
   /* 文字 */
   --text-primary:      var(--gray-900);
+  --text-body:         var(--gray-700);
   --text-secondary:    var(--gray-600);
   --text-muted:        var(--gray-500);   /* 表头文字 */
   --text-tertiary:     var(--gray-400);   /* 辅助说明、图注底部 */
   --text-quaternary:   var(--gray-300);   /* crumb 分隔符 */
+  --text-strong:       var(--gray-800);   /* 原则公式、图表标题、spec h4 */
+  --text-white:        var(--white);
   --text-link:         var(--blue-700);
   --text-link-strong:  var(--blue-600);
   --text-brand:        var(--blue-900);   /* primary accent 文字色 */
+  --text-nav-on:       var(--blue-600);
   --text-kpi-num:      var(--blue-800);   /* KPI 大数字 */
-  --text-strong:       var(--gray-800);   /* 原则公式、图表标题、spec h4 */
-  --text-white:        var(--white);
   --text-notice:       var(--amber-900);  /* notice 正文 */
   --text-notice-chip:  var(--amber-800);  /* notice 标签 */
+  --text-danger-strong: var(--red-900);
 
   /* 边框 */
   --border-default:       var(--gray-300);
   --border-soft:          var(--gray-200);
-  --border-marked:        var(--amber-400);
-  --border-marked-bg:     var(--red-200);
   --border-focus:         var(--blue-400);
   --border-error:         var(--amber-300);
+  --border-ok:            var(--green-300);
+  --border-warn:          var(--amber-400);
+  --border-success:       var(--green-300);
+  --border-danger:        var(--red-300);
+  --border-chip-blue:     var(--blue-200);
+  --border-marked:        var(--amber-400);
+  --border-marked-bg:     var(--red-200);
   --border-notice:        var(--amber-200);
   --border-notice-accent: var(--amber-600);
-  --border-chip-blue:     var(--blue-200);
   --border-demo-active:   var(--blue-400);
   --focus-ring:           var(--blue-200);
 
@@ -395,25 +461,44 @@ Write-Output ("hex={0} rgba={1} primitive={2} fzdup={3} inline={4}" -f $h, $r, $
   --table-highlight: var(--bg-highlight);
 
   /* 标签 */
-  --tag-bg:      var(--gray-200);
-  --tag-ok-bg:   var(--green-200);
-  --tag-warn-bg: var(--amber-100);
-  --tag-bad-bg:  var(--red-200);
+  --tag-bg:        var(--gray-200);
+  --tag-ok-bg:     var(--green-200);
+  --tag-warn-bg:   var(--amber-100);
+  --tag-bad-bg:    var(--red-200);
+  --tag-base-bg:   var(--indigo-100);
+  --tag-none-bg:   var(--gray-100);
+  --tag-l1-bg:     var(--lime-100);
+  --tag-l2-bg:     var(--yellow-100);
+  --tag-l3-bg:     var(--orange-100);
+  --tag-src-auto-bg:       var(--blue-25);
+  --tag-src-auto-border:   var(--blue-200);
+  --tag-src-manual-bg:     var(--purple-100);
+  --tag-src-manual-border: var(--purple-200);
   --text-tag:        var(--gray-700);
   --text-tag-ok:     var(--green-700);
   --text-tag-warn:   var(--amber-800);
   --text-tag-bad:    var(--red-700);
+  --text-tag-base:   var(--indigo-800);
+  --text-tag-l1:     var(--lime-700);
+  --text-tag-l2:     var(--yellow-700);
+  --text-tag-l3:     var(--orange-700);
+  --text-tag-src-auto:   var(--blue-600);
+  --text-tag-src-manual: var(--purple-700);
 
-  /* 代码块（code 内联 + spec 内嵌 code） */
-  --bg-code:      #eef2f7;
-  --bg-code-spec: #f1f5f9;
+  /* 图表 */
+  --chart-series-black: var(--violet-600);
+  --chart-threshold:    var(--red-500);
+  --chart-grid:         var(--bg-code);
+
+  /* ---- 页面专用尺寸：仅本页使用，值不参与跨页共享（如 --sp-empty-y、--w-qty） ---- */
 }
 ```
 
 新项目步骤：
 
-1. 直接复制上面整块进 `<style>` 开头
-2. L1 调色板：按品牌改 `--blue-*` 9 个 hex（或换成其他品牌色）
-3. L1 其他（gray 系列、sp、radius、shadow、h-*、fz）**原样保留**
-4. L2 语义层 **原样保留**
+1. 直接复制上面整块进 `<style>` 开头，**确认选择器是 `:root {`，不是 `:root :root {`**
+2. L1 调色板：按品牌改 `--blue-*` 一组 hex（或换成其他品牌色）
+3. L1 其他（gray 系列、status、扩展色、sp、radius、shadow、bw、h-*、w-*、fz、lh、z）**原样保留**
+4. L2 语义层 **原样保留**；本页独有尺寸只在 `:root` 末尾「页面专用尺寸」区追加，不改跨页共用的值
 5. 写规则层时只引用 `var(--semantic-token)`，禁止越级、禁止硬编码
+6. 改完跑第九节自检，五个数全 0 才算完成

@@ -1,14 +1,18 @@
 ---
 name: admin-list-spec
 description: >-
-  管理端列表页 Skills 合集：筛选从字段推、分页、可检索下拉、弹窗点外面关不掉、删除等二次确认、脱敏、金额单位、列对齐、批量留页、导入模板、design-tokens 视觉 token（强制）。
-  设计/改管理端列表、明细、筛选、详情、分页时必读；开工前逐项打开子 skill，design-tokens 无例外必须执行。下载后把各子文件夹拷进本机 skills 目录使用。
+  企业管理系统前端规范 Skills 合集：列表/明细/筛选/分页/弹窗/二次确认/脱敏/金额单位/对齐/导入导出等业务规则，
+  加上 component-rules 组件尺寸统一与 design-tokens 视觉 token（强制，无例外）。
+  设计或改造企业管理系统（后台/管理端）页面、需求原型 HTML 时必读；开工前逐项打开子 skill，design-tokens 无例外必须执行。
+  下载后把各子文件夹拷进本机 skills 目录使用。
 ---
-# 管理端列表页 Skills
+# 企业管理系统前端规范 Skills
 
-后台列表页的一套规矩：筛什么、分页怎么做、弹窗点不点外面关、姓名手机怎么打星。
+企业管理系统（后台 / 管理端）前端的一套规矩：列表页怎么排、筛选筛什么、分页怎么做、组件尺寸怎么统一、姓名手机怎么打星、视觉 token 怎么落。
 
-给写代码 AI 用。以 Cursor 为例，Claude Code、Codex、Copilot、Gemini CLI 也能用。ChatGPT、豆包网页聊天不会加载。报表横表不要套这套分页。
+适用于列表、明细、详情、筛选、弹窗、表单，也适用于需求原型 HTML。纯报表横表、落地页不要套这套列表分页。
+
+给写代码 AI 用。以 Cursor 为例，Claude Code、Codex、Copilot、Gemini CLI 也能用。ChatGPT、豆包网页聊天不会加载。
 
 作者：sjc1016
 
@@ -16,7 +20,7 @@ description: >-
 
 **本文件是入口，不是全部。** 只读本文就开工，必然漏子 skill；历史返工几乎都出在这里。
 
-1. **先建视觉底座**：写任何 HTML/CSS 之前，先 `Read` `design-tokens/SKILL.md`，把它第十节的 `:root {}` 骨架整块拷进 `<style>` 开头，再按品牌改 `--blue-*` 的 hex。
+1. **先建视觉底座**：写任何 HTML/CSS 之前，先 `Read` `design-tokens/SKILL.md`，把它第十节的 `:root {}` 骨架整块拷进 `<style>` 开头（选择器必须是 `:root {`，不能写成 `:root :root {`），再按品牌改 `--blue-*` 的 hex；随后 `Read` `component-rules/SKILL.md` 确定按钮/输入/卡片等组件的唯一档位。
 2. **逐个打开子 skill**：按下面「触发与自检表」逐行判断，命中的必须打开对应子目录的 `SKILL.md` 并照做（不是凭本文摘要）。没读子 skill，不得写对应部分。
 3. **交付前逐行填表**：每行写 `✅ 已执行` 或 `⛔ 不适用 + 一句理由`。留空、写「大概做了」都算未完成。
 4. **design-tokens 无例外**：原型、演示页、临时页、只要一个列表的页面，都必须三层 token 化。禁止以「只是原型 / 先看效果 / 时间紧」为由跳过；规则层还有硬编码就**不许交付**。
@@ -32,14 +36,15 @@ description: >-
 | 5 | action-confirm | 删除 / 停用 / 提交 / 审核 / 驳回 / 作废 / 取消单据 / 重置密码及其批量 | 页面没有任何操作类动作 | 每类动作都先确认，文案含操作对象 |
 | 6 | data-masking | 出现姓名 / 手机 / 证件 / 银行卡 / 邮箱 | 页面确无此类字段（写明是哪几类都没有） | 列表、确认框、提示、导出口径一致打星 |
 | 7 | amount-unit | 有金额、金额类数量 | 全页无金额字段 | 名称带单位、表头不截断、数值右对齐 |
-| 8 | table-align | 有任何表格 | 页面无表格 | 默认左 / 数值右 / 仅操作居中，无 `nth-child` 乱指定 |
+| 8 | table-align | 有任何表格 | 页面无表格 | 默认左 / 仅货币金额右 / 仅操作居中，非金额数值（△E、L\*/a\*/b\*、用量、百分比）未右对齐，无 `nth-child` 乱指定 |
 | 9 | batch-stay-page | 有批量操作 | 无批量操作 | 第 2 页批量后仍停在第 2 页 |
 | 10 | batch-import-template | 有导入或导出 | 两者都没有 | 导入必带模板 + 填写说明 sheet；导出带字段表 |
-| 11 | design-tokens | **所有 HTML/CSS，无条件** | **无（不存在例外）** | 规则层 hex=0、rgba=0、越级 primitive=0；字号不重复；JS 语法通过 |
+| 11 | design-tokens | **所有 HTML/CSS，无条件** | **无（不存在例外）** | 规则层 hex=0、rgba=0、越级 primitive=0；字号 9 级不重复；JS 语法通过 |
+| 12 | component-rules | 页面上有任何按钮 / 输入 / 卡片 / 标签 / 表格 / 分页 / 弹窗 / 页签 | 纯静态单段文字页 | 同类组件全站同高同 padding；28 只在行内/分页；输入框 32 |
 
 ### 建议执行顺序
 
-design-tokens（先抄骨架）→ list-page（整页骨架）→ list-pagination / searchable-select / modal-dialog-design / action-confirm → data-masking / amount-unit / table-align → batch-stay-page / batch-import-template → **design-tokens 自检收尾**。
+design-tokens（先抄骨架）→ component-rules（定组件档位）→ list-page（整页骨架）→ list-pagination / searchable-select / modal-dialog-design / action-confirm → data-masking / amount-unit / table-align → batch-stay-page / batch-import-template → **design-tokens 自检收尾**。
 
 同一份 design-tokens 首尾各用一次：开头建 token 骨架，收尾跑自检命令；只做开头不做收尾，等于没做。
 
@@ -49,7 +54,7 @@ design-tokens（先抄骨架）→ list-page（整页骨架）→ list-paginatio
 2. 筛选项只放「单号 + 状态 + 日期」，其余字段一律不筛。
 3. 列表「提交 / 作废」点下即生效，没有二次确认。
 4. 弹窗点遮罩就关，未保存内容丢失。
-5. 金额列没单位 / 数值没右对齐 / 操作列之外还在居中。
+5. 金额列没单位 / 把 △E、L\*/a\*/b\*、用量、百分比这类**非金额数值**也右对齐（只有货币金额才右）/ 操作列之外还在居中。
 6. 详情只写页签名，不列字段名与取值口径。
 7. 详情里的子明细表没有自己的分页条，拿一级分页顶替。
 8. 有导入入口却下不了模板。
@@ -100,10 +105,11 @@ $fz = [regex]::Matches($css, '--fz-[a-z]+:\s*(\d+px)') | ForEach-Object { $_.Gro
 | [action-confirm](./action-confirm/SKILL.md) | 删除、停用、提交等要先确认 |
 | [data-masking](./data-masking/SKILL.md) | 姓名、手机、证件、邮箱、卡号打 `*` |
 | [amount-unit](./amount-unit/SKILL.md) | 金额类名称带货币单位，表头禁止截断 |
-| [table-align](./table-align/SKILL.md) | 明细列对齐：默认左、金额右、仅操作列居中 |
+| [table-align](./table-align/SKILL.md) | 明细列对齐：默认左、仅货币金额右、仅操作列居中（非金额数值也左） |
 | [batch-stay-page](./batch-stay-page/SKILL.md) | 批量完留在当前页 |
 | [batch-import-template](./batch-import-template/SKILL.md) | 导入 Excel（含填写说明 sheet）；导出字段表（列名/取值说明/样例） |
-| [design-tokens](./design-tokens/SKILL.md) | 三层 Design Tokens 视觉体系：primitive 原子层 / semantic 语义层 / CSS 规则层；禁止规则层硬编码；禁止越级引用。字号/颜色/间距/圆角/阴影统一 token 化 |
+| [design-tokens](./design-tokens/SKILL.md) | 三层 Design Tokens 视觉体系：primitive 原子层 / semantic 语义层 / CSS 规则层；禁止规则层硬编码；禁止越级引用。字号 9 级/颜色/间距/圆角/阴影/控件高度统一 token 化 |
+| [component-rules](./component-rules/SKILL.md) | 组件尺寸与命名统一：按钮 28/32、输入 32、卡片、标签、表格、分页、弹窗、页签的唯一档位与稳定 class |
 
 `list-page` 管整页，`list-pagination` 只管底部分页条。详情里的「基本信息 / 商品明细」**页签切换**不是分页；但页签（或详情区块）里的**可翻页明细表**仍要各自一套分页条。下拉能搜：现在多、以后会变多、或要按名字找，满足一条就要能搜。
 
@@ -262,7 +268,7 @@ $fz = [regex]::Matches($css, '--fz-[a-z]+:\s*(\d+px)') | ForEach-Object { $_.Gro
 
 ## 11.6 明细列对齐
 
-表格列对齐只许三种：**默认左**、**金额右**、**仅操作列居中**。禁止状态/日期/编码随意居中，禁止按 `nth-child` 乱指定。细则见 `table-align`。
+表格列对齐只许三种：**默认左**、**金额右**、**仅操作列居中**。禁止状态/日期/编码随意居中，禁止按 `nth-child` 乱指定。**非金额数值不算金额**：色差 △E、色度 L\*/a\*/b\*/CMYK、用量（g/杯）、百分比、计数、评分一律左对齐，不要「是数字就右对齐」；只有带货币单位（元/万元）的列才右。细则见 `table-align`。
 
 ---
 

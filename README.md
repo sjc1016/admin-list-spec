@@ -1,8 +1,10 @@
-# 管理端列表页 Skills
+# 企业管理系统前端规范 Skills
 
-后台列表页的一套规矩：筛什么、分页怎么做、弹窗点不点外面关、姓名手机怎么打星。
+企业管理系统（后台 / 管理端）前端的一套规矩：列表页怎么排、筛选筛什么、分页怎么做、组件尺寸怎么统一、姓名手机怎么打星、视觉 token 怎么落。
 
-给写代码 AI 用。以 Cursor 为例，Claude Code、Codex、Copilot、Gemini CLI 也能用。ChatGPT、豆包网页聊天不会加载。报表横表不要套这套分页。
+适用于列表、明细、详情、筛选、弹窗、表单，也适用于需求原型 HTML。纯报表横表、落地页不要套这套列表分页。
+
+给写代码 AI 用。以 Cursor 为例，Claude Code、Codex、Copilot、Gemini CLI 也能用。ChatGPT、豆包网页聊天不会加载。
 
 作者：sjc1016
 
@@ -14,7 +16,7 @@
 
 每个文件夹里要有 `SKILL.md`。不要只拷文件、不要多套一层、不要把压缩包放进去。Mac 是 `~/.cursor/skills/`。
 
-装好后这台电脑上的项目都会带上。不用点启用，直接让 AI 做列表页即可，例如：「按列表页模板做销售单列表」。本说明给人看，AI 执行的是各文件夹里的 `SKILL.md`。
+装好后这台电脑上的项目都会带上。不用点启用，直接让 AI 做企业管理系统页面即可，例如：「按这套规范做销售单列表」「做一张色差评定页，组件和 token 按规范来」。本说明给人看，AI 执行的是各文件夹里的 `SKILL.md`。
 
 ## 这里面有什么
 
@@ -27,12 +29,13 @@
 | [action-confirm](./action-confirm/SKILL.md) | 删除、停用、提交等要先确认 |
 | [data-masking](./data-masking/SKILL.md) | 姓名、手机、证件、邮箱、卡号打 `*` |
 | [amount-unit](./amount-unit/SKILL.md) | 金额类名称带货币单位，表头禁止截断 |
-| [table-align](./table-align/SKILL.md) | 明细列对齐：默认左、金额右、仅操作列居中 |
+| [table-align](./table-align/SKILL.md) | 内部/行内/外部/行外四层对齐；默认左、仅货币金额右、仅操作列居中；只读数值左+等宽、可编辑输入右 |
 | [batch-stay-page](./batch-stay-page/SKILL.md) | 批量完留在当前页 |
 | [batch-import-template](./batch-import-template/SKILL.md) | 导入 Excel（含填写说明 sheet）；导出字段表（列名/取值说明/样例） |
-| [design-tokens](./design-tokens/SKILL.md) | **（强制，无例外）** 三层 Design Tokens 视觉体系：primitive 原子层 / semantic 语义层 / CSS 规则层；禁止规则层硬编码、禁止越级引用；字号/颜色/间距/圆角/阴影统一 token 化 |
+| [design-tokens](./design-tokens/SKILL.md) | **（强制，无例外）** 三层 Design Tokens 视觉体系：primitive 原子层 / semantic 语义层 / CSS 规则层；禁止规则层硬编码、禁止越级引用；9 级字号/颜色/间距/圆角/阴影/控件高度统一 token 化 |
+| [component-rules](./component-rules/SKILL.md) | 组件尺寸与命名统一：按钮 28/32、输入 32、卡片、标签、表格、分页、弹窗、页签的唯一档位与稳定 class |
 
-**分工：业务子 skill（list-page / list-pagination / modal-dialog-design …）管"怎么做业务上的事"，design-tokens 管"视觉怎么落代码"。** 它们不重叠但强制并存——比如 table-align 说"金额列右对齐"（业务规则），但右对齐的颜色/字号/边框怎么写、能不能硬编码，由 design-tokens 管。**design-tokens 不是可选项：任何 HTML/CSS 交付物都必须过它的三层与自检，原型也不例外。**
+**分工：业务子 skill（list-page / list-pagination / modal-dialog-design …）管"怎么做业务上的事"，design-tokens 管"视觉 token 怎么定义"，component-rules 管"组件用哪一档、叫什么名"。** 三者不重叠但强制并存——比如 table-align 说"金额列右对齐"（业务规则），右对齐的颜色/字号/边框怎么写、按钮该多高，分别由 design-tokens 与 component-rules 管。**design-tokens 不是可选项：任何 HTML/CSS 交付物都必须过它的三层与自检，原型也不例外。**
 
 design-tokens 是**自包含可复制的**：子 skill 第十节有完整 L1/L2 token 骨架（`:root {}` 代码块），新项目直接复制进 `<style>` 开头、改品牌色 hex 即可，不依赖任何外部文件。
 
@@ -52,9 +55,10 @@ design-tokens 是**自包含可复制的**：子 skill 第十节有完整 L1/L2 
 | 8 | table-align | 有任何表格 | 无表格 | 左 / 右 / 仅操作居中 |
 | 9 | batch-stay-page | 有批量操作 | 无批量 | 批量后仍在第 2 页 |
 | 10 | batch-import-template | 有导入或导出 | 两者都无 | 导入带模板、导出带字段表 |
-| 11 | design-tokens | **所有 HTML/CSS，无条件** | **无** | 规则层 hex=0、rgba=0、越级=0 |
+| 11 | design-tokens | **所有 HTML/CSS，无条件** | **无** | 规则层 hex=0、rgba=0、越级=0；字号 9 级不重复 |
+| 12 | component-rules | 有任何按钮 / 输入 / 卡片 / 标签 / 表格 / 分页 / 弹窗 / 页签 | 纯静态单段文字页 | 同类组件同高同 padding；28 只在行内/分页；输入 32 |
 
-建议顺序：design-tokens（先抄 `:root` 骨架）→ list-page → 分页 / 下拉 / 弹窗 / 确认 → 脱敏 / 金额 / 对齐 → 批量 / 导入导出 → **design-tokens 自检收尾**。同一份 design-tokens 首尾各用一次，只建骨架不跑自检等于没做。
+建议顺序：design-tokens（先抄 `:root` 骨架）→ component-rules（定组件档位）→ list-page → 分页 / 下拉 / 弹窗 / 确认 → 脱敏 / 金额 / 对齐 → 批量 / 导入导出 → **design-tokens 自检收尾**。同一份 design-tokens 首尾各用一次，只建骨架不跑自检等于没做。
 
 ### 常见漏项
 
@@ -67,6 +71,8 @@ design-tokens 是**自包含可复制的**：子 skill 第十节有完整 L1/L2 
 7. 详情子明细表没有自己的分页条。
 8. 有导入入口却下不了模板。
 9. 交付说明没有逐项自检结果。
+10. 同类组件各页各写一套：页头按钮 28、筛选按钮 32、输入框 30/32 混用；表格/卡片/tag 无统一实值。
+11. `:root` 写成 `:root :root {`，token 全部失效，页面退化成纯文本。
 
 ### 交付前自检命令（PowerShell）
 
