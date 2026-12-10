@@ -1,8 +1,8 @@
 ---
 name: admin-list-spec
 description: >-
-  管理端列表页 Skills 合集：筛选从字段推、分页、可检索下拉、弹窗点外面关不掉、删除等二次确认、脱敏、金额单位、列对齐、批量留页、导入模板。
-  设计/改管理端列表、明细、筛选、详情、分页时必读。下载后把各子文件夹拷进本机 skills 目录使用。
+  管理端列表页 Skills 合集：筛选从字段推、分页、可检索下拉、弹窗点外面关不掉、删除等二次确认、脱敏、金额单位、列对齐、批量留页、导入模板、design-tokens 视觉 token（强制）。
+  设计/改管理端列表、明细、筛选、详情、分页时必读；开工前逐项打开子 skill，design-tokens 无例外必须执行。下载后把各子文件夹拷进本机 skills 目录使用。
 ---
 # 管理端列表页 Skills
 
@@ -12,6 +12,73 @@ description: >-
 
 作者：sjc1016
 
+## 执行约定（强制，动手前先读完）
+
+**本文件是入口，不是全部。** 只读本文就开工，必然漏子 skill；历史返工几乎都出在这里。
+
+1. **先建视觉底座**：写任何 HTML/CSS 之前，先 `Read` `design-tokens/SKILL.md`，把它第十节的 `:root {}` 骨架整块拷进 `<style>` 开头，再按品牌改 `--blue-*` 的 hex。
+2. **逐个打开子 skill**：按下面「触发与自检表」逐行判断，命中的必须打开对应子目录的 `SKILL.md` 并照做（不是凭本文摘要）。没读子 skill，不得写对应部分。
+3. **交付前逐行填表**：每行写 `✅ 已执行` 或 `⛔ 不适用 + 一句理由`。留空、写「大概做了」都算未完成。
+4. **design-tokens 无例外**：原型、演示页、临时页、只要一个列表的页面，都必须三层 token 化。禁止以「只是原型 / 先看效果 / 时间紧」为由跳过；规则层还有硬编码就**不许交付**。
+
+### 子 skill 触发与自检表（交付前逐行填）
+
+| # | 子 skill | 触发条件（命中必做） | 唯一可不做情形 | 交付前自检证据 |
+|---|----------|----------------------|----------------|----------------|
+| 1 | list-page | 任何列表 / 明细 / 详情页 | 不是管理端页面（纯报表横表、落地页） | 页头、筛选、列、详情四件齐 |
+| 2 | list-pagination | 有「一行一条」的列表，或详情里可翻页的子明细表 | 只有汇总横表；数据不足一页且明确不翻页 | 六要素齐、样例 > 每页条数、能翻到第 2 页 |
+| 3 | searchable-select | 字段取值来自主数据 / 档案 / 同步表，或选项会变多、需按名或编号找 | 固定 2～5 个短枚举 | 边输边滤、无匹配提示、只能选已有 |
+| 4 | modal-dialog-design | 有弹窗 / 抽屉 / 确认框 | 页面上没有任何浮层 | 点遮罩不关闭，仅 ✕ / 取消 / 确定可关 |
+| 5 | action-confirm | 删除 / 停用 / 提交 / 审核 / 驳回 / 作废 / 取消单据 / 重置密码及其批量 | 页面没有任何操作类动作 | 每类动作都先确认，文案含操作对象 |
+| 6 | data-masking | 出现姓名 / 手机 / 证件 / 银行卡 / 邮箱 | 页面确无此类字段（写明是哪几类都没有） | 列表、确认框、提示、导出口径一致打星 |
+| 7 | amount-unit | 有金额、金额类数量 | 全页无金额字段 | 名称带单位、表头不截断、数值右对齐 |
+| 8 | table-align | 有任何表格 | 页面无表格 | 默认左 / 数值右 / 仅操作居中，无 `nth-child` 乱指定 |
+| 9 | batch-stay-page | 有批量操作 | 无批量操作 | 第 2 页批量后仍停在第 2 页 |
+| 10 | batch-import-template | 有导入或导出 | 两者都没有 | 导入必带模板 + 填写说明 sheet；导出带字段表 |
+| 11 | design-tokens | **所有 HTML/CSS，无条件** | **无（不存在例外）** | 规则层 hex=0、rgba=0、越级 primitive=0；字号不重复；JS 语法通过 |
+
+### 建议执行顺序
+
+design-tokens（先抄骨架）→ list-page（整页骨架）→ list-pagination / searchable-select / modal-dialog-design / action-confirm → data-masking / amount-unit / table-align → batch-stay-page / batch-import-template → **design-tokens 自检收尾**。
+
+同一份 design-tokens 首尾各用一次：开头建 token 骨架，收尾跑自检命令；只做开头不做收尾，等于没做。
+
+### 常见漏项（按发生频率，逐条排除）
+
+1. 只做业务子 skill，跳过 design-tokens → 规则层一堆 `#hex`、`rgba()`、裸 `px`，改品牌色要全站搜。
+2. 筛选项只放「单号 + 状态 + 日期」，其余字段一律不筛。
+3. 列表「提交 / 作废」点下即生效，没有二次确认。
+4. 弹窗点遮罩就关，未保存内容丢失。
+5. 金额列没单位 / 数值没右对齐 / 操作列之外还在居中。
+6. 详情只写页签名，不列字段名与取值口径。
+7. 详情里的子明细表没有自己的分页条，拿一级分页顶替。
+8. 有导入入口却下不了模板。
+9. 交付说明只有「已完成」，没有逐项自检结果。
+
+### 交付前自检命令（PowerShell，必须跑并贴结果）
+
+```powershell
+$f = "你的页面.html"
+$c = [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)
+$css = (($c -split '<style>')[1] -split '</style>')[0]
+$rootEnd = $css.IndexOf('}', $css.IndexOf(':root'))
+$rules = $css.Substring(0, $css.IndexOf(':root')) + $css.Substring($rootEnd + 1)
+
+# 1) 规则层硬编码：三个数都应为 0
+($rules | Select-String '#[0-9a-fA-F]{3,6}' -AllMatches).Matches.Count
+($rules | Select-String 'rgba\(' -AllMatches).Matches.Count
+($rules | Select-String 'var\(--(blue|gray|amber|red|green)-\d+\)' -AllMatches).Matches.Count
+
+# 2) 字号梯度是否重复尺寸：应为 0
+$fz = [regex]::Matches($css, '--fz-[a-z]+:\s*(\d+px)') | ForEach-Object { $_.Groups[1].Value }
+($fz | Group-Object | Where-Object Count -gt 1).Count
+
+# 3) 内联 style 里的颜色（应为 0）
+([regex]::Matches($c, 'style="[^"]*(#[0-9a-fA-F]{3,6}|rgba?\()')).Count
+```
+
+再跑 `node --check` 校验内联脚本。五个数字与语法结果一起贴进交付说明；不为 0 不许交付。
+
 ## 怎么装（以 Cursor、Windows 为例）
 
 解压后，把各技能文件夹拷进：
@@ -20,7 +87,7 @@ description: >-
 
 每个文件夹里要有 `SKILL.md`。不要只拷文件、不要多套一层、不要把压缩包放进去。Mac 是 `~/.cursor/skills/`。
 
-装好后这台电脑上的项目都会带上。不用点启用，直接让 AI 做列表页即可，例如：「按列表页模板做销售单列表」。本说明给人看，AI 执行的是各文件夹里的 `SKILL.md`。
+装好后这台电脑上的项目都会带上。不用点启用，直接让 AI 做列表页即可，例如：「按列表页模板做销售单列表」。本说明给人看，AI 执行的是各文件夹里的 `SKILL.md`；AI 必须按上面「执行约定」逐个打开子 `SKILL.md`，只读本入口就动手视为未完成。
 
 ## 这里面有什么
 
@@ -40,7 +107,7 @@ description: >-
 
 `list-page` 管整页，`list-pagination` 只管底部分页条。详情里的「基本信息 / 商品明细」**页签切换**不是分页；但页签（或详情区块）里的**可翻页明细表**仍要各自一套分页条。下拉能搜：现在多、以后会变多、或要按名字找，满足一条就要能搜。
 
-下面是细则，做页面以对应 `SKILL.md` 为准。
+下面是细则摘要，做页面以对应子目录的 `SKILL.md` 为准；摘要不能替代原文。表中第 11 项 `design-tokens` 无触发条件、也必须执行。
 
 ---
 

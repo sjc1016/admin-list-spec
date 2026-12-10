@@ -30,15 +30,71 @@
 | [table-align](./table-align/SKILL.md) | 明细列对齐：默认左、金额右、仅操作列居中 |
 | [batch-stay-page](./batch-stay-page/SKILL.md) | 批量完留在当前页 |
 | [batch-import-template](./batch-import-template/SKILL.md) | 导入 Excel（含填写说明 sheet）；导出字段表（列名/取值说明/样例） |
-| [design-tokens](./design-tokens/SKILL.md) | 三层 Design Tokens 视觉体系：primitive 原子层 / semantic 语义层 / CSS 规则层；禁止规则层硬编码、禁止越级引用；字号/颜色/间距/圆角/阴影统一 token 化 |
+| [design-tokens](./design-tokens/SKILL.md) | **（强制，无例外）** 三层 Design Tokens 视觉体系：primitive 原子层 / semantic 语义层 / CSS 规则层；禁止规则层硬编码、禁止越级引用；字号/颜色/间距/圆角/阴影统一 token 化 |
 
-**分工：业务子 skill（list-page / list-pagination / modal-dialog-design …）管"怎么做业务上的事"，design-tokens 管"视觉怎么落代码"。** 它们不重叠但强制并存——比如 table-align 说"金额列右对齐"（业务规则），但右对齐的颜色/字号/边框怎么写、能不能硬编码，由 design-tokens 管。
+**分工：业务子 skill（list-page / list-pagination / modal-dialog-design …）管"怎么做业务上的事"，design-tokens 管"视觉怎么落代码"。** 它们不重叠但强制并存——比如 table-align 说"金额列右对齐"（业务规则），但右对齐的颜色/字号/边框怎么写、能不能硬编码，由 design-tokens 管。**design-tokens 不是可选项：任何 HTML/CSS 交付物都必须过它的三层与自检，原型也不例外。**
 
 design-tokens 是**自包含可复制的**：子 skill 第十节有完整 L1/L2 token 骨架（`:root {}` 代码块），新项目直接复制进 `<style>` 开头、改品牌色 hex 即可，不依赖任何外部文件。
 
+## 必须逐项执行（漏一个就算没做完）
+
+只读本 README 或入口 `SKILL.md` 就动手，最容易把子 skill 漏掉。AI 的正确做法是：**按下表逐行判断 → 打开命中项的子 `SKILL.md` → 做完逐行填结果**。
+
+| # | 子 skill | 触发条件（命中必做） | 唯一可不做情形 | 交付前自检证据 |
+|---|----------|----------------------|----------------|----------------|
+| 1 | list-page | 任何列表 / 明细 / 详情页 | 不是管理端页面 | 页头、筛选、列、详情四件齐 |
+| 2 | list-pagination | 有「一行一条」的列表或详情子明细表 | 只有汇总横表 | 六要素齐、能翻第 2 页 |
+| 3 | searchable-select | 取值来自主数据 / 档案，或选项会变多、需按名找 | 固定 2～5 个短枚举 | 边输边滤、只能选已有 |
+| 4 | modal-dialog-design | 有弹窗 / 抽屉 / 确认框 | 无浮层 | 点遮罩不关闭 |
+| 5 | action-confirm | 删除 / 停用 / 提交 / 审核 / 作废等操作类及批量 | 无操作类动作 | 每个动作都先确认 |
+| 6 | data-masking | 出现姓名 / 手机 / 证件 / 卡号 / 邮箱 | 确无此类字段（写明） | 列表与提示口径一致打星 |
+| 7 | amount-unit | 有金额字段 | 无金额 | 带单位、不截断、右对齐 |
+| 8 | table-align | 有任何表格 | 无表格 | 左 / 右 / 仅操作居中 |
+| 9 | batch-stay-page | 有批量操作 | 无批量 | 批量后仍在第 2 页 |
+| 10 | batch-import-template | 有导入或导出 | 两者都无 | 导入带模板、导出带字段表 |
+| 11 | design-tokens | **所有 HTML/CSS，无条件** | **无** | 规则层 hex=0、rgba=0、越级=0 |
+
+建议顺序：design-tokens（先抄 `:root` 骨架）→ list-page → 分页 / 下拉 / 弹窗 / 确认 → 脱敏 / 金额 / 对齐 → 批量 / 导入导出 → **design-tokens 自检收尾**。同一份 design-tokens 首尾各用一次，只建骨架不跑自检等于没做。
+
+### 常见漏项
+
+1. 跳过 design-tokens，规则层留一堆 `#hex`、`rgba()`、裸 `px`。
+2. 筛选项只放「单号 + 状态 + 日期」。
+3. 提交 / 作废点下即生效，没有二次确认。
+4. 弹窗点遮罩就关。
+5. 金额列无单位、数值未右对齐。
+6. 详情只有页签名，没有字段与口径。
+7. 详情子明细表没有自己的分页条。
+8. 有导入入口却下不了模板。
+9. 交付说明没有逐项自检结果。
+
+### 交付前自检命令（PowerShell）
+
+```powershell
+$f = "你的页面.html"
+$c = [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)
+$css = (($c -split '<style>')[1] -split '</style>')[0]
+$rootEnd = $css.IndexOf('}', $css.IndexOf(':root'))
+$rules = $css.Substring(0, $css.IndexOf(':root')) + $css.Substring($rootEnd + 1)
+
+# 1) 规则层硬编码：三个数都应为 0
+($rules | Select-String '#[0-9a-fA-F]{3,6}' -AllMatches).Matches.Count
+($rules | Select-String 'rgba\(' -AllMatches).Matches.Count
+($rules | Select-String 'var\(--(blue|gray|amber|red|green)-\d+\)' -AllMatches).Matches.Count
+
+# 2) 字号梯度重复尺寸：应为 0
+$fz = [regex]::Matches($css, '--fz-[a-z]+:\s*(\d+px)') | ForEach-Object { $_.Groups[1].Value }
+($fz | Group-Object | Where-Object Count -gt 1).Count
+
+# 3) 内联 style 里的颜色：应为 0
+([regex]::Matches($c, 'style="[^"]*(#[0-9a-fA-F]{3,6}|rgba?\()')).Count
+```
+
+五个数字 + `node --check` 结果一起贴进交付说明；不为 0 不算交付。
+
 `list-page` 管整页，`list-pagination` 只管底部分页条。详情里的「基本信息 / 商品明细」**页签切换**不是分页；但页签（或详情区块）里的**可翻页明细表**仍要各自一套分页条。下拉能搜：现在多、以后会变多、或要按名字找，满足一条就要能搜。
 
-下面是细则，做页面以对应 `SKILL.md` 为准。
+下面是细则摘要，做页面以对应子目录的 `SKILL.md` 为准；摘要不能替代原文。表中第 11 项 `design-tokens` 无触发条件、也必须执行。
 
 ---
 

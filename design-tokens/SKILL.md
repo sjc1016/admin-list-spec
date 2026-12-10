@@ -11,6 +11,8 @@ description: >-
 
 所有管理端/后台原型、生产前端 HTML/CSS 页面**必须遵守**。禁止规则层出现任何硬编码的 `#hex`、`px`（token 值本身除外）、`rgba()`（shadow primitive 除外）。
 
+> **强制、无例外**：本 skill 没有触发条件，只要交付物含 HTML/CSS（包括列表页、详情页、弹窗、原型、演示页、临时页）就必须执行。业务子 skill（list-page / table-align / list-pagination …）管「做什么」，本 skill 管「视觉怎么落」，两者必须同时跑。未通过第八节自检（五个数全为 0 + `node --check` exit 0）不得交付，也不得以「只是原型 / 先看效果」为由跳过。
+
 ## 一、三层架构
 
 ```
@@ -236,14 +238,26 @@ ctx.strokeStyle = TOKENS.brand;
 ```powershell
 $f = "你的原型文件.html"
 $c = [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)
-$css = ($c -split '<style>')[1] -split '</style>'[0]
+$css = (($c -split '<style>')[1] -split '</style>')[0]
+$rootEnd = $css.IndexOf('}', $css.IndexOf(':root'))
+$rules = $css.Substring(0, $css.IndexOf(':root')) + $css.Substring($rootEnd + 1)
 
-# 硬编码 hex 数量（应为 0）
-$css.Substring($css.IndexOf('* {')).Split("`n") | Where-Object { $_ -match '#[0-9a-fA-F]{3,6}' } | Select-Object -First 20
+# 规则层硬编码 hex / rgba / 越级 primitive（都应为 0；:root 内的 hex 是预期的，不计）
+$h = ($rules | Select-String '#[0-9a-fA-F]{3,6}' -AllMatches).Matches.Count
+$r = ($rules | Select-String 'rgba\(' -AllMatches).Matches.Count
+$p = ($rules | Select-String 'var\(--(blue|gray|amber|red|green)-\d+\)' -AllMatches).Matches.Count
 
-# 越级 primitive 数量（应为 0）
-[regex]::Matches($css, 'var\(--(blue|gray|amber|red|green)-\d+\)').Count
+# 字号梯度重复尺寸（应为 0）
+$fz = [regex]::Matches($css, '--fz-[a-z]+:\s*(\d+px)') | ForEach-Object { $_.Groups[1].Value }
+$d = ($fz | Group-Object | Where-Object Count -gt 1).Count
+
+# 行内 style 里的颜色（应为 0）
+$i = ([regex]::Matches($c, 'style="[^"]*(#[0-9a-fA-F]{3,6}|rgba?\()')).Count
+
+Write-Output ("hex={0} rgba={1} primitive={2} fzdup={3} inline={4}" -f $h, $r, $p, $d, $i)
 ```
+
+五个数必须全为 0 才算通过；再把 `node --check` 的 exit 0 一起贴进交付说明。
 
 ## 十、可复制 Token 骨架（L1 + L2 全量）
 
