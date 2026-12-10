@@ -36,6 +36,7 @@ description: >-
 | [table-align](./table-align/SKILL.md) | 明细列对齐：默认左、金额右、仅操作列居中 |
 | [batch-stay-page](./batch-stay-page/SKILL.md) | 批量完留在当前页 |
 | [batch-import-template](./batch-import-template/SKILL.md) | 导入 Excel（含填写说明 sheet）；导出字段表（列名/取值说明/样例） |
+| [design-tokens](./design-tokens/SKILL.md) | 三层 Design Tokens 视觉体系：primitive 原子层 / semantic 语义层 / CSS 规则层；禁止规则层硬编码；禁止越级引用。字号/颜色/间距/圆角/阴影统一 token 化 |
 
 `list-page` 管整页，`list-pagination` 只管底部分页条。详情里的「基本信息 / 商品明细」**页签切换**不是分页；但页签（或详情区块）里的**可翻页明细表**仍要各自一套分页条。下拉能搜：现在多、以后会变多、或要按名字找，满足一条就要能搜。
 
