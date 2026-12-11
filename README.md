@@ -33,7 +33,7 @@
 | [batch-stay-page](./batch-stay-page/SKILL.md) | 批量完留在当前页 |
 | [batch-import-template](./batch-import-template/SKILL.md) | 导入 Excel（含填写说明 sheet）；导出字段表（列名/取值说明/样例） |
 | [design-tokens](./design-tokens/SKILL.md) | **（强制，无例外）** 三层 Design Tokens 视觉体系：primitive 原子层 / semantic 语义层 / CSS 规则层；禁止规则层硬编码、禁止越级引用；9 级字号/颜色/间距/圆角/阴影/控件高度统一 token 化 |
-| [component-rules](./component-rules/SKILL.md) | 组件尺寸与命名统一：按钮 28/32、输入 32、卡片、标签、表格、分页、弹窗、页签的唯一档位与稳定 class |
+| [component-rules](./component-rules/SKILL.md) | 组件尺寸与命名统一：按钮 28/32、输入 32、卡片、标签、表格、分页、弹窗、页签、侧边导航（父级/子级 + 折叠）的唯一档位与稳定 class |
 
 **分工：业务子 skill（list-page / list-pagination / modal-dialog-design …）管"怎么做业务上的事"，design-tokens 管"视觉 token 怎么定义"，component-rules 管"组件用哪一档、叫什么名"。** 三者不重叠但强制并存——比如 table-align 说"金额列右对齐"（业务规则），右对齐的颜色/字号/边框怎么写、按钮该多高，分别由 design-tokens 与 component-rules 管。**design-tokens 不是可选项：任何 HTML/CSS 交付物都必须过它的三层与自检，原型也不例外。**
 

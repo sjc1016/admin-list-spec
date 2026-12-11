@@ -64,7 +64,30 @@ description: >-
 - **卡片**：同排卡片 `align-items:stretch` 等高，卡片头同高、内容 padding 一致；底部操作区 `margin-top:auto` 对齐到底。
 - 细则与自检项见 `table-align` 第四、五节，本 skill 不重复。
 
-## 五、自检
+## 五、侧边导航（父级 / 子级 + 折叠）
+
+系统侧栏菜单统一结构：父级菜单可折叠，子级默认隐藏，点击父级才展开并高亮父级。
+
+| 元素 | 约定 class | 要点 |
+|------|------------|------|
+| 普通菜单项 | `.side-nav a` | `display:block`、`padding: var(--sp-3) var(--sp-4)`、`--radius-md`、`--fz-wh` |
+| 选中项 | `.side-nav a.on` | 背景 `--accent-soft`（或 `--bg-highlight`）、文字 `--text-link-strong`、600 |
+| 父级（可折叠） | `.side-nav a.parent` | flex 两端对齐、右侧放箭头 `.caret`；**默认不显示高亮底色** |
+| 展开态父级 | `.side-nav a.parent.expanded` | 背景 `--bg-nav-parent`、文字 `--text-link-strong`；箭头旋转 |
+| 折叠箭头 | `.side-nav a.parent .caret` | 内容 `›`、`color: var(--text-muted)`；展开时 `transform: rotate(90deg)` |
+| 子级容器 | `.side-nav .sub-group` | 默认 `display:none`；加 `.open` 才 `display:block` |
+| 子级菜单项 | `.side-nav a.sub` | `padding-left: var(--sp-10)`、文字 `--text-secondary` |
+| 子级选中 | `.side-nav a.sub.on` | 背景/文字同 `.on`，600 |
+
+交互规则：
+
+- 点击父级**只做展开/收起**：切换 `.sub-group.open` 与父级 `.expanded`，不跳转、不弹「仅示意」提示。
+- 子级默认收起；**当前页在子级下时，该父级默认展开**（`.parent.expanded` + `.sub-group.open`），保证当前项可见。
+- 折叠只针对父级；普通菜单项与子级项的点击行为按业务（跳转 / 提示）。
+- 箭头用字符 `›` + `rotate(90deg)` 表示展开，不用图片。
+- 颜色只用语义 token（`--bg-nav-parent` / `--text-link-strong` / `--text-secondary` / `--text-muted`），禁止硬编码。
+
+## 六、自检
 
 - [ ] 页头主按钮、筛选查询/重置、弹窗按钮是否都 32？
 - [ ] 28 是否只出现在表格行内与分页？
@@ -76,3 +99,5 @@ description: >-
 - [ ] 分页条是否 49 高，六要素齐？
 - [ ] 有没有页面专用尺寸混进共用 token，或把共用 token 改成本页值？
 - [ ] 有无 `nth-child` 指定组件样式、内联 style 改外观？
+- [ ] 侧栏父子级：父级可折叠、子级默认收起、点击父级才展开并高亮？
+- [ ] 当前页在子级下时，父级是否默认展开且子项高亮？
