@@ -22,7 +22,7 @@
 
 | 文件夹 | 管什么 |
 |--------|--------|
-| [list-page](./list-page/SKILL.md) | 列表整页：页头、筛选、表格、详情 |
+| [list-page](./list-page/SKILL.md) | 列表整页：页头、筛选、表格、详情；详情独立页的跳转、返回与列表状态恢复 |
 | [list-pagination](./list-pagination/SKILL.md) | 底部分页条 |
 | [searchable-select](./searchable-select/SKILL.md) | 下拉能边输入边过滤 |
 | [modal-dialog-design](./modal-dialog-design/SKILL.md) | 弹窗点外面关不掉 |
@@ -45,7 +45,7 @@ design-tokens 是**自包含可复制的**：子 skill 第十节有完整 L1/L2 
 
 | # | 子 skill | 触发条件（命中必做） | 唯一可不做情形 | 交付前自检证据 |
 |---|----------|----------------------|----------------|----------------|
-| 1 | list-page | 任何列表 / 明细 / 详情页 | 不是管理端页面 | 页头、筛选、列、详情四件齐 |
+| 1 | list-page | 任何列表 / 明细 / 详情页；列表进独立详情页的跳转与返回 | 不是管理端页面 | 页头、筛选、列、详情四件齐；独立详情页时跳转/返回/列表状态恢复闭环 |
 | 2 | list-pagination | 有「一行一条」的列表或详情子明细表 | 只有汇总横表 | 六要素齐、能翻第 2 页 |
 | 3 | searchable-select | 取值来自主数据 / 档案，或选项会变多、需按名找 | 固定 2～5 个短枚举 | 边输边滤、只能选已有 |
 | 4 | modal-dialog-design | 有弹窗 / 抽屉 / 确认框 | 无浮层 | 点遮罩不关闭 |
@@ -99,6 +99,8 @@ $fz = [regex]::Matches($css, '--fz-[a-z]+:\s*(\d+px)') | ForEach-Object { $_.Gro
 五个数字 + `node --check` 结果一起贴进交付说明；不为 0 不算交付。
 
 `list-page` 管整页，`list-pagination` 只管底部分页条。详情里的「基本信息 / 商品明细」**页签切换**不是分页；但页签（或详情区块）里的**可翻页明细表**仍要各自一套分页条。下拉能搜：现在多、以后会变多、或要按名字找，满足一条就要能搜。
+
+列表与详情拆成两页时（一页一份 HTML），跳转必须**同标签**（禁止 `target="_blank"`），URL 带实体键 + `from=list`；详情页要有面包屑上级与「返回列表」两个返回入口，`from=list` 时优先 `history.back()`；列表把筛选与页码存 `sessionStorage`，仅从详情返回时恢复，直接进列表用默认条件。细则见 `list-page/SKILL.md` 的「详情是独立页时：跳转与返回」。
 
 下面是细则摘要，做页面以对应子目录的 `SKILL.md` 为准；摘要不能替代原文。表中第 11 项 `design-tokens` 无触发条件、也必须执行。
 

@@ -29,7 +29,7 @@ description: >-
 
 | # | 子 skill | 触发条件（命中必做） | 唯一可不做情形 | 交付前自检证据 |
 |---|----------|----------------------|----------------|----------------|
-| 1 | list-page | 任何列表 / 明细 / 详情页 | 不是管理端页面（纯报表横表、落地页） | 页头、筛选、列、详情四件齐 |
+| 1 | list-page | 任何列表 / 明细 / 详情页；列表进独立详情页的跳转与返回 | 不是管理端页面（纯报表横表、落地页） | 页头、筛选、列、详情四件齐；独立详情页时跳转/返回/列表状态恢复闭环 |
 | 2 | list-pagination | 有「一行一条」的列表，或详情里可翻页的子明细表 | 只有汇总横表；数据不足一页且明确不翻页 | 六要素齐、样例 > 每页条数、能翻到第 2 页 |
 | 3 | searchable-select | 字段取值来自主数据 / 档案 / 同步表，或选项会变多、需按名或编号找 | 固定 2～5 个短枚举 | 边输边滤、无匹配提示、只能选已有 |
 | 4 | modal-dialog-design | 有弹窗 / 抽屉 / 确认框 | 页面上没有任何浮层 | 点遮罩不关闭，仅 ✕ / 取消 / 确定可关 |
@@ -98,7 +98,7 @@ $fz = [regex]::Matches($css, '--fz-[a-z]+:\s*(\d+px)') | ForEach-Object { $_.Gro
 
 | 文件夹 | 管什么 |
 |--------|--------|
-| [list-page](./list-page/SKILL.md) | 列表整页：页头、筛选、表格、详情 |
+| [list-page](./list-page/SKILL.md) | 列表整页：页头、筛选、表格、详情；详情独立页的跳转、返回与列表状态恢复 |
 | [list-pagination](./list-pagination/SKILL.md) | 底部分页条 |
 | [searchable-select](./searchable-select/SKILL.md) | 下拉能边输入边过滤 |
 | [modal-dialog-design](./modal-dialog-design/SKILL.md) | 弹窗点外面关不掉 |
