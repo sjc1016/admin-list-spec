@@ -22,7 +22,7 @@
 
 | 文件夹 | 管什么 |
 |--------|--------|
-| [list-page](./list-page/SKILL.md) | 列表整页：页头、筛选、表格、详情；详情独立页的跳转、返回与列表状态恢复 |
+| [list-page](./list-page/SKILL.md) | 列表整页：页头、筛选、表格、详情；详情独立页的跳转、返回与列表状态恢复；侧导航二级菜单折叠 |
 | [list-pagination](./list-pagination/SKILL.md) | 底部分页条 |
 | [searchable-select](./searchable-select/SKILL.md) | 下拉能边输入边过滤 |
 | [modal-dialog-design](./modal-dialog-design/SKILL.md) | 弹窗点外面关不掉 |
@@ -101,6 +101,8 @@ $fz = [regex]::Matches($css, '--fz-[a-z]+:\s*(\d+px)') | ForEach-Object { $_.Gro
 `list-page` 管整页，`list-pagination` 只管底部分页条。详情里的「基本信息 / 商品明细」**页签切换**不是分页；但页签（或详情区块）里的**可翻页明细表**仍要各自一套分页条。下拉能搜：现在多、以后会变多、或要按名字找，满足一条就要能搜。
 
 列表与详情拆成两页时（一页一份 HTML），跳转必须**同标签**（禁止 `target="_blank"`），URL 带实体键 + `from=list`；详情页要有面包屑上级与「返回列表」两个返回入口，`from=list` 时优先 `history.back()`；列表把筛选与页码存 `sessionStorage`，仅从详情返回时恢复，直接进列表用默认条件。细则见 `list-page/SKILL.md` 的「详情是独立页时：跳转与返回」。
+
+侧导航里带二级项的一级菜单必须可折叠：默认展开当前页所在组，箭头指示展开/收起，收起时二级容器 `display:none`（不能只用透明度，避免仍可 Tab 聚焦），并同步 `aria-expanded`；面包屑始终显示完整层级。细则见 `list-page/SKILL.md` 的「侧导航（含二级菜单）折叠」。
 
 下面是细则摘要，做页面以对应子目录的 `SKILL.md` 为准；摘要不能替代原文。表中第 11 项 `design-tokens` 无触发条件、也必须执行。
 

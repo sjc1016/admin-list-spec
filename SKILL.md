@@ -98,7 +98,7 @@ $fz = [regex]::Matches($css, '--fz-[a-z]+:\s*(\d+px)') | ForEach-Object { $_.Gro
 
 | 文件夹 | 管什么 |
 |--------|--------|
-| [list-page](./list-page/SKILL.md) | 列表整页：页头、筛选、表格、详情；详情独立页的跳转、返回与列表状态恢复 |
+| [list-page](./list-page/SKILL.md) | 列表整页：页头、筛选、表格、详情；详情独立页的跳转、返回与列表状态恢复；侧导航二级菜单折叠 |
 | [list-pagination](./list-pagination/SKILL.md) | 底部分页条 |
 | [searchable-select](./searchable-select/SKILL.md) | 下拉能边输入边过滤 |
 | [modal-dialog-design](./modal-dialog-design/SKILL.md) | 弹窗点外面关不掉 |
