@@ -38,7 +38,7 @@ description: >-
 | 主按钮 | `.btn-primary` | 背景 `--accent`、文字 `--text-white`、无边框 |
 | 次按钮 | `.btn-ghost` | 白底、`--border-default` 边框、文字 `--text-primary` |
 | 小按钮 | `.btn-sm` | **只用于表格行内、分页**，不得用于页头与筛选 |
-| 输入 / 下拉 | `.input` / `.select` | 高度走 `--h-input`；focus 边框 `--border-focus`；只读背景 `--bg-input-readonly` |
+| 输入 / 下拉 | `.input` / `.select` | 高度走 `--h-input`；focus 边框 `--border-focus`；只读背景 `--bg-input-readonly`。原生 `<select>` 必须挂同一个类，与输入框同高、同边框、同圆角、同内距，右侧用系统箭头；自绘可检索下拉也照此档位画，宽度由 `.w-xxx` 类 + token 给 |
 | 数值输入 | `.input.num` | 框内右对齐（见 `table-align`） |
 | 卡片 | `.card` + `.card-hd` | 白底、`--radius-lg`、`--border-soft`；卡片头 padding `var(--sp-5) var(--sp-6)` |
 | 标签 | `.tag` | 无边框高 19、有边框高 21；不写死颜色，走 `--tag-*` / `--text-tag-*` |
@@ -55,6 +55,7 @@ description: >-
 ## 三、跨页一致
 
 - 同一个组件在 5 个页面里必须同高、同 padding、同字号、同圆角。
+- **下拉只许一种外观**：原生 `<select>` 与自绘可检索下拉都必须 32 高、1px `--border-default`、`--radius-md`、`padding: 0 var(--sp-4)`、字号 `--fz-wh`、右侧有箭头；同一页面不得混用两种外观；宽度走 token（`--w-filter-*` 或 `:root` 末尾的 `--w-xxx-sel`），不写魔法数。细则见 `searchable-select`。
 - 页面专用尺寸只在 `:root` 末尾「页面专用尺寸」区声明（如 `--sp-empty-y`、`--w-qty`），**不得改共用 token 的值**。
 - 新加组件先查本表；没有就按现有档位组合，不新造第 4 种高度。
 
@@ -92,6 +93,7 @@ description: >-
 - [ ] 页头主按钮、筛选查询/重置、弹窗按钮是否都 32？
 - [ ] 28 是否只出现在表格行内与分页？
 - [ ] 输入框是否统一 32（矩阵 26、主字段 34 例外）？
+- [ ] 下拉是否同页同款（原生 select 与可检索控件同高同边框同箭头），宽度是否走 token、无魔法数？
 - [ ] 同类组件是否全站同名同值，无 30/31/33 等杂项？
 - [ ] 卡片头 padding 是否 `10px 12px`，标题 12/600/`--text-secondary`？
 - [ ] tag 是否 `2px 6px`、11px、`line-height` dense？
